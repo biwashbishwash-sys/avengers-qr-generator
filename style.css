@@ -1,0 +1,383 @@
+:root {
+  --bg-deep: #050811;
+  --panel-bg: rgba(12, 20, 38, 0.78);
+  --cyan-arc: #00f0ff;
+  --blue-storm: #3b82f6;
+  --gold-stark: #f59e0b;
+  --text-main: #e2e8f0;
+  --text-muted: #94a3b8;
+  --border-glow: rgba(0, 240, 255, 0.35);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  background: radial-gradient(circle at 50% 15%, #10203d 0%, var(--bg-deep) 70%);
+  color: var(--text-main);
+  font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow-x: hidden;
+  padding: 2rem 1rem;
+}
+
+/* Fullscreen Canvas for Lightning Bolts */
+#lightning-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 50;
+}
+
+/* Screen Lightning Flash Overlay */
+.storm-flash {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at 50% 30%, rgba(180, 245, 255, 0.45), rgba(0, 140, 255, 0.12) 60%, transparent 85%);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 40;
+  transition: opacity 0.12s ease-out;
+}
+
+.storm-flash.active {
+  opacity: 1;
+}
+
+/* Main Layout */
+.app-container {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.75rem;
+}
+
+/* Screen Shake Keyframes on Thunder Impact */
+.app-container.thunder-shake {
+  animation: thunderShake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes thunderShake {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  15% { transform: translate3d(-6px, 4px, 0) rotate(-0.6deg); }
+  30% { transform: translate3d(6px, -4px, 0) rotate(0.6deg); }
+  45% { transform: translate3d(-5px, -2px, 0) rotate(-0.3deg); }
+  60% { transform: translate3d(4px, 3px, 0) rotate(0.3deg); }
+  75% { transform: translate3d(-2px, 1px, 0); }
+}
+
+/* Header */
+.hud-header {
+  text-align: center;
+}
+
+.badge {
+  display: inline-block;
+  font-size: 0.7rem;
+  letter-spacing: 0.18em;
+  color: var(--gold-stark);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  background: rgba(245, 158, 11, 0.08);
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  margin-bottom: 0.6rem;
+}
+
+.hud-header h1 {
+  font-size: 2.1rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-shadow: 0 0 20px rgba(0, 240, 255, 0.4);
+}
+
+.hud-header h1 span {
+  color: var(--cyan-arc);
+}
+
+.subtitle {
+  margin-top: 0.4rem;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.subtitle strong {
+  color: var(--cyan-arc);
+}
+
+/* Console Input Panel */
+.console-panel {
+  width: 100%;
+  background: var(--panel-bg);
+  border: 1px solid var(--border-glow);
+  border-radius: 16px;
+  padding: 1.25rem;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6), inset 0 0 20px rgba(0, 240, 255, 0.06);
+  transition: box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.console-panel.electrified {
+  border-color: #ffffff;
+  box-shadow: 0 0 35px var(--cyan-arc), inset 0 0 25px rgba(0, 240, 255, 0.45);
+}
+
+.input-wrapper {
+  display: flex;
+  gap: 0.6rem;
+}
+
+#url-input {
+  flex: 1;
+  background: rgba(5, 10, 22, 0.85);
+  border: 1px solid rgba(0, 240, 255, 0.3);
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+  color: #ffffff;
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+#url-input:focus {
+  border-color: var(--cyan-arc);
+  box-shadow: 0 0 14px rgba(0, 240, 255, 0.35);
+}
+
+.btn-summon {
+  background: linear-gradient(135deg, #0284c7, var(--cyan-arc));
+  color: #030712;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  border: none;
+  border-radius: 10px;
+  padding: 0 1.3rem;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+.btn-summon:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 0 18px rgba(0, 240, 255, 0.65);
+}
+
+.btn-summon:active {
+  transform: scale(0.97);
+}
+
+.status-msg {
+  min-height: 1.2rem;
+  font-size: 0.8rem;
+  margin-top: 0.55rem;
+  color: #f87171;
+}
+
+.status-msg.success {
+  color: var(--cyan-arc);
+}
+
+/* Color Controls */
+.controls-row {
+  display: flex;
+  gap: 1rem;
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.color-control {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(5, 10, 22, 0.6);
+  padding: 0.45rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.color-control input[type="color"] {
+  width: 26px;
+  height: 26px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+/* 3D Perspective Stage */
+.stage-3d {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  perspective: 1100px; /* Creates true 3D depth */
+}
+
+.qr-card-3d {
+  position: relative;
+  width: 300px;
+  height: 340px;
+  transform-style: preserve-3d;
+  transition: transform 0.15s ease-out;
+  will-change: transform;
+}
+
+/* 3D Flip & Extrude Reveal Animation */
+.qr-card-3d.materialize {
+  animation: bifrostReveal 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes bifrostReveal {
+  0% {
+    transform: rotateY(-180deg) scale(0.75) translateZ(-60px);
+    filter: brightness(2.5);
+  }
+  60% {
+    transform: rotateY(14deg) scale(1.04) translateZ(35px);
+    filter: brightness(1.3);
+  }
+  100% {
+    transform: rotateY(0deg) scale(1) translateZ(0px);
+    filter: brightness(1);
+  }
+}
+
+.card-glow {
+  position: absolute;
+  inset: -6px;
+  border-radius: 22px;
+  background: linear-gradient(135deg, var(--cyan-arc), var(--blue-storm), var(--gold-stark));
+  opacity: 0.35;
+  filter: blur(14px);
+  transform: translateZ(-20px);
+  z-index: 0;
+}
+
+.card-face {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: rgba(10, 17, 34, 0.9);
+  border: 1px solid rgba(0, 240, 255, 0.45);
+  border-radius: 18px;
+  padding: 1.4rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+  transform-style: preserve-3d;
+  z-index: 1;
+}
+
+/* HUD Corner Brackets */
+.corner-bracket {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-color: var(--cyan-arc);
+  border-style: solid;
+}
+.top-left { top: 10px; left: 10px; border-width: 2px 0 0 2px; }
+.top-right { top: 10px; right: 10px; border-width: 2px 2px 0 0; }
+.bottom-left { bottom: 10px; left: 10px; border-width: 0 0 2px 2px; }
+.bottom-right { bottom: 10px; right: 10px; border-width: 0 2px 2px 0; }
+
+/* Idle Arc Reactor Placeholder */
+.holo-idle {
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+}
+
+.arc-ring {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: 3px dashed rgba(0, 240, 255, 0.45);
+  box-shadow: 0 0 20px rgba(0, 240, 255, 0.2), inset 0 0 15px rgba(0, 240, 255, 0.2);
+  animation: spinSlow 12s linear infinite;
+}
+
+@keyframes spinSlow {
+  to { transform: rotate(360deg); }
+}
+
+/* Pop-out 3D QR Image */
+.qr-output-wrap {
+  width: 225px;
+  height: 225px;
+  margin-top: 0.4rem;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+  transform: translateZ(28px); /* Floats above card surface in 3D space */
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.qr-output-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.target-readout {
+  width: 100%;
+  text-align: center;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: var(--cyan-arc);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transform: translateZ(14px);
+}
+
+/* Download Button */
+.btn-download {
+  background: rgba(15, 23, 42, 0.9);
+  color: var(--cyan-arc);
+  border: 1px solid var(--cyan-arc);
+  border-radius: 10px;
+  padding: 0.75rem 1.5rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition: background 0.2s, box-shadow 0.2s, transform 0.15s;
+}
+
+.btn-download:hover {
+  background: rgba(0, 240, 255, 0.15);
+  box-shadow: 0 0 20px rgba(0, 240, 255, 0.4);
+  transform: translateY(-2px);
+}
+
+.hidden {
+  display: none !important;
+}

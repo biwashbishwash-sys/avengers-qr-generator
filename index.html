@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STARK // ASGARDIAN QR FORGE</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Fullscreen Canvas for procedural thunderstorm lightning & sparks -->
+  <canvas id="lightning-canvas" aria-hidden="true"></canvas>
+
+  <!-- Ambient radial storm flash overlay -->
+  <div id="storm-flash" class="storm-flash" aria-hidden="true"></div>
+
+  <main class="app-container" id="app-container">
+    <header class="hud-header">
+      <div class="badge">STARK-ASGARD PROTOCOL // MK-IV</div>
+      <h1>BIFROST <span>QR</span> FORGE</h1>
+      <p class="subtitle">Enter a target URL and press <strong>ENTER</strong> to channel the storm.</p>
+    </header>
+
+    <!-- Command Input Console -->
+    <section class="console-panel" id="console-panel">
+      <form id="qr-form" novalidate>
+        <div class="input-wrapper" id="input-wrapper">
+          <input
+            type="url"
+            id="url-input"
+            placeholder="https://avengers.initiative"
+            autocomplete="off"
+            spellcheck="false"
+            aria-label="Target URL"
+            required
+          />
+          <button type="submit" id="summon-btn" class="btn-summon">
+            <span>SUMMON</span>
+          </button>
+        </div>
+
+        <p id="status-msg" class="status-msg" role="status" aria-live="polite"></p>
+
+        <!-- Color Customization Controls -->
+        <div class="controls-row">
+          <label class="color-control">
+            <span>ARC CORE (FG)</span>
+            <input type="color" id="fg-color" value="#0a111f" />
+          </label>
+          <label class="color-control">
+            <span>SHIELD PLATE (BG)</span>
+            <input type="color" id="bg-color" value="#e6f7ff" />
+          </label>
+        </div>
+      </form>
+    </section>
+
+    <!-- 3D Interactive QR Pedestal -->
+    <section class="stage-3d" id="stage-3d" aria-label="3D QR Code Display">
+      <div class="qr-card-3d" id="qr-card-3d">
+        <div class="card-glow"></div>
+        <div class="card-face">
+          <div class="corner-bracket top-left"></div>
+          <div class="corner-bracket top-right"></div>
+          <div class="corner-bracket bottom-left"></div>
+          <div class="corner-bracket bottom-right"></div>
+
+          <!-- Placeholder state before first strike -->
+          <div class="holo-idle" id="holo-idle">
+            <div class="arc-ring"></div>
+            <span>AWAITING TARGET URL</span>
+          </div>
+
+          <!-- Rendered QR Display -->
+          <div class="qr-output-wrap hidden" id="qr-output-wrap">
+            <img id="qr-preview-img" alt="Generated QR Code" />
+          </div>
+
+          <div class="target-readout" id="target-readout">NO SIGNAL LOCKED</div>
+        </div>
+      </div>
+
+      <!-- High-Res Download Trigger -->
+      <button type="button" id="download-btn" class="btn-download hidden">
+        DOWNLOAD HIGH-RES PNG
+      </button>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
